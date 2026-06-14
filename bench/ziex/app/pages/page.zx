@@ -1,0 +1,20 @@
+pub fn Page(ctx: zx.PageContext) zx.Component {
+
+    if (root.config.csr) {
+        return csr_page.Page(ctx);
+    }
+    return (
+        <main @allocator={ctx.arena}>
+            <ol>
+                <li><a href="/js-framework-benchmark/csr">js-framework-benchmark | CSR</a></li>
+                <li><a href="/js-framework-benchmark/ssr">js-framework-benchmark | SSR</a></li>
+                <li><a href="/ssr-performance-showdown">SSR Performance Showdown</a></li>
+                <li><a href="/ssr">Generalized | SSR</a></li>
+            </ol>
+        </main>
+    );
+}
+
+const zx = @import("zx");
+const root = @import("root");
+const csr_page = @import("js-framework-benchmark/csr/page.zx");

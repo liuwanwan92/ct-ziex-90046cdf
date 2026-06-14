@@ -1,0 +1,12 @@
+{
+    "zig.testArgs": [
+        "build",
+        "test",
+    ],
+    "editor.formatOnSave": false,
+    "zig.buildOnSaveArgs": [
+        "-Ddoc"
+    ],
+    "zig.zls.completionLabelDetails": false,
+    "zig.zls.inlayHintsShowStructLiteralFieldType": false,
+}

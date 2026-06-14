@@ -1,0 +1,19 @@
+pub fn Page(allocator: zx.Allocator) zx.Component {
+    const is_logged_in = true;
+    const is_premium = true;
+    return (
+        <main @allocator={allocator}>
+            {if (is_logged_in) (
+                <div>
+                    {if (is_premium) (
+                        <div>
+                            <p>Welcome, Premium User</p>
+                        </div>
+                    )}
+                </div>
+            )}
+        </main>
+    );
+}
+
+const zx = @import("zx");

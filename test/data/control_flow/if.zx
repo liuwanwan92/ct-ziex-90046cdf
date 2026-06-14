@@ -1,0 +1,9 @@
+pub fn Page(allocator: zx.Allocator) zx.Component {
+    return (
+        <main @allocator={allocator}>
+            <h1>Welcome to the site!</h1>
+        </main>
+    );
+}
+
+const zx = @import("zx");

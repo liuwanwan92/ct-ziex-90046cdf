@@ -1,0 +1,38 @@
+pub fn Page(ctx: zx.PageContext) !zx.Component {
+    const VisitStats = struct {
+        total_visits: i64,
+        latest_visit: ?[]const u8,
+    };
+
+    _ = try zx.db.run(
+        \\CREATE TABLE IF NOT EXISTS page_visits (
+        \\  id INTEGER PRIMARY KEY AUTOINCREMENT,
+        \\  page TEXT NOT NULL,
+        \\  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        \\)
+    , .empty);
+
+    _ = try zx.db.run(
+        \\INSERT INTO page_visits (page) VALUES ('/examples/db')
+    , .empty);
+
+    const stats = (try zx.db.row(ctx.arena, VisitStats,
+        \\SELECT
+        \\  COUNT(*) AS total_visits,
+        \\  MAX(created_at) AS latest_visit
+        \\FROM page_visits
+        \\WHERE page = '/examples/db'
+    , .{})).?;
+    const latest_visit = stats.latest_visit orelse "n/a";
+
+    return (
+        <main @allocator={ctx.arena} lang="en">
+            <h1>Database Example</h1>
+            <p>This page writesdd a row into the implicit default database on every request.</p>
+            <p>Total visits recorded: {stats.total_visits}</p>
+            <p>Latest visit: {latest_visit}</p>
+            <p><a href="/examples/db/advance">Open the advance DB example</a></p>
+        </main>
+    );
+}
+const zx = @import("zx");

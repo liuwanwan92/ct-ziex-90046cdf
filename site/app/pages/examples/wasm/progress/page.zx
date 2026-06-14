@@ -1,0 +1,109 @@
+var progress: *zx.State(u32) = undefined;
+var running: *zx.State(bool) = undefined;
+var interval_id: ?u64 = null;
+
+pub fn Page(ctx: zx.PageContext) !zx.Component {
+    return (
+        <div @allocator={ctx.arena} class="todo-container">
+            <ProgressDemo @rendering={.client} />
+        </div>
+    );
+}
+
+pub fn ProgressDemo(ctx: *zx.ComponentContext) zx.Component {
+    progress = ctx.state(u32, 0);
+    running = ctx.state(bool, false);
+
+    return (
+        <div @allocator={ctx.allocator} class="timer-demo">
+            <h3 class="timer-title">Progress Demo</h3>
+            <p class="timer-subtitle">Fetch progress from server via WASM</p>
+
+            <div class="timer-output">
+                <div class="progress-track">
+                    <div class="progress-fill" style=`width:{progress}%`></div>
+                </div>
+                <span class="timer-count">{progress}%</span>
+            </div>
+
+            <div class="timer-buttons">
+                <button class="timer-btn" onclick={start} disabled={interval_id != null}>
+                    {if (interval_id != null) ("Running...") else ("Start")}
+                </button>
+                <button class="timer-btn" onclick={stop} disabled={interval_id == null}>Stop</button>
+                <button class="timer-btn" onclick={reset}>Reset</button>
+            </div>
+
+            <p class="timer-hint">
+                {if (progress.get() >= 100) ("Complete!") else if (running.get()) ("Loading...") else ("Random +5-25% per request")}
+            </p>
+
+            <style @escaping={.none}>{css}</style>
+        </div>
+    );
+}
+
+fn start(_: zx.client.Event) void {
+    if (interval_id != null) return;
+    progress.set(0);
+    fetch();
+    interval_id = zx.client.setInterval(&fetch, 1200);
+}
+
+fn stop(_: zx.client.Event) void {
+    if (interval_id) |id| {
+        zx.client.clearInterval(id);
+        interval_id = null;
+        running.set(false);
+    }
+}
+
+fn reset(_: zx.client.Event) void {
+    if (interval_id) |id| {
+        zx.client.clearInterval(id);
+        interval_id = null;
+    }
+    progress.set(0);
+    running.set(false);
+}
+
+fn fetch() void {
+    running.set(true);
+    _ = zx.fetch(.wasm(&onFetch), zx.allocator, "/examples/wasm/progress", .{ .method = .POST }) catch {};
+}
+
+fn onFetch(res: ?*zx.Fetch.Response, _: ?zx.Fetch.FetchError) void {
+    running.set(false);
+    if (res) |r| {
+        defer r.deinit();
+        if (r.json(struct { progress: u32, completed: bool })) |p| {
+            progress.set(p.value.progress);
+            if (p.value.completed) {
+                if (interval_id) |id| zx.client.clearInterval(id);
+                interval_id = null;
+            }
+        } else |_| {}
+    }
+}
+
+const css =
+    \\.progress-track {
+    \\   flex: 1;
+    \\   height: 8px;
+    \\   background: var(--border);
+    \\   overflow: hidden;
+    \\}
+    \\.progress-fill {
+    \\  height: 100%;
+    \\  background: var(--primary);
+    \\  transition: width 0.2s;
+    \\}
+    \\.timer-output {
+    \\  display: flex;
+    \\  align-items: center;
+    \\  gap: 1rem;
+    \\}
+;
+
+const zx = @import("zx");
+const std = @import("std");

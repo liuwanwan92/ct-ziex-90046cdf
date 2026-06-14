@@ -1,0 +1,14 @@
+pub fn Page(allocator: zx.Allocator) zx.Component {
+    const chars = "ABC";
+    return (
+        <main @allocator={allocator}>
+            {for (chars) |char| (
+                <div>
+                    <i>{char}</i>
+                </div>
+            )}
+        </main>
+    );
+}
+
+const zx = @import("zx");

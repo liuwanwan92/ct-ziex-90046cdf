@@ -1,0 +1,28 @@
+# Zig
+.zig-cache
+zig-out
+zig-pkg
+
+# ZX
+/dist
+/bundle
+
+# Node.js
+node_modules
+
+# Vercel build artifacts
+.vercel
+.vercel/output
+
+# Repository metadata
+.git
+.github
+
+# OS/editor noise
+.DS_Store
+
+# Cloudflare
+.wrangler/
+.wrangler-artifact/
+
+app/assets/playground/

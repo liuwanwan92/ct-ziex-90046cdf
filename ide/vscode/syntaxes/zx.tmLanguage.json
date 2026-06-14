@@ -1,0 +1,398 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "zx",
+  "scopeName": "source.zx",
+  "fileTypes": ["zx", "zx"],
+  "patterns": [
+    {
+      "include": "#zig-guards"
+    },
+    {
+      "include": "#zx"
+    },
+    {
+      "include": "source.zig"
+    }
+  ],
+  "repository": {
+    "zig-guards": {
+      "comment": "Match Zig comments and string literals before #zx so a '<' inside them is never treated as the start of a zx tag (which would otherwise swallow the rest of the file).",
+      "patterns": [
+        {
+          "name": "comment.line.documentation.zig",
+          "match": "//[!/].*$"
+        },
+        {
+          "name": "comment.line.double-slash.zig",
+          "match": "//.*$"
+        },
+        {
+          "name": "string.quoted.double.zig",
+          "begin": "\"",
+          "end": "\"|(?<!\\\\)(?=$)",
+          "patterns": [
+            {
+              "include": "source.zig#stringcontent"
+            },
+            {
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.zig",
+          "match": "'(\\\\.|[^'\\\\])'"
+        },
+        {
+          "name": "string.quoted.other.multiline.zig",
+          "match": "^\\s*\\\\\\\\.*$"
+        }
+      ]
+    },
+    "zx": {
+      "patterns": [
+        {
+          "include": "#zx-tag-self-closing"
+        },
+        {
+          "include": "#zx-tag-open"
+        },
+        {
+          "include": "#zx-tag-close"
+        },
+        {
+          "include": "#zx-text"
+        },
+        {
+          "include": "#zx-expression"
+        }
+      ]
+    },
+    "zx-text": {
+      "patterns": [
+        {
+          "name": "text.html.zx",
+          "begin": "(?<=[^=]>)(?=[^<{)])",
+          "end": "(?=[<{)])",
+          "patterns": [
+            {
+              "name": "text.html.zx",
+              "match": "[^<{)]+"
+            }
+          ]
+        }
+      ]
+    },
+    "zx-tag-self-closing": {
+      "name": "meta.tag.self-closing.zx",
+      "begin": "(<)([a-zA-Z_][a-zA-Z0-9_.-]*)(?=[^>]*/>)",
+      "end": "(/>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.zx"
+        },
+        "2": {
+          "name": "entity.name.tag.zx"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.end.zx"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#zx-attribute"
+        }
+      ]
+    },
+    "zx-tag-open": {
+      "name": "meta.tag.open.zx",
+      "begin": "(<)([a-zA-Z_][a-zA-Z0-9_.-]*)",
+      "end": "(>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.zx"
+        },
+        "2": {
+          "name": "entity.name.tag.zx"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.definition.tag.end.zx"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#zx-attribute"
+        }
+      ]
+    },
+    "zx-tag-close": {
+      "name": "meta.tag.close.zx",
+      "match": "(</)([a-zA-Z_][a-zA-Z0-9_.-]*)(>)",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.tag.begin.zx"
+        },
+        "2": {
+          "name": "entity.name.tag.zx"
+        },
+        "3": {
+          "name": "punctuation.definition.tag.end.zx"
+        }
+      }
+    },
+    "zx-attribute": {
+      "patterns": [
+        {
+          "name": "meta.attribute.builtin.with-value.zx",
+          "begin": "\\s+(@[a-zA-Z_][a-zA-Z0-9_]*)\\s*(=)",
+          "end": "(?=[\\s/>])|(?<=[\"'`}])",
+          "beginCaptures": {
+            "1": {
+              "name": "support.function.builtin.zig"
+            },
+            "2": {
+              "name": "keyword.operator.assignment.zx"
+            }
+          },
+          "patterns": [
+            {
+              "name": "string.quoted.double.zx",
+              "begin": "\"",
+              "end": "\"",
+              "patterns": [
+                {
+                  "include": "source.zig#stringcontent"
+                }
+              ]
+            },
+            {
+              "name": "string.quoted.single.zx",
+              "begin": "'",
+              "end": "'",
+              "patterns": [
+                {
+                  "include": "source.zig#stringcontent"
+                }
+              ]
+            },
+            {
+              "include": "#zx-template-string"
+            },
+            {
+              "include": "#zx-expression"
+            }
+          ]
+        },
+        {
+          "name": "meta.attribute.with-value.zx",
+          "begin": "\\s+([a-zA-Z_:][a-zA-Z0-9_:-]*)\\s*(=)",
+          "end": "(?=[\\s/>])|(?<=[\"'`}])",
+          "beginCaptures": {
+            "1": {
+              "name": "entity.other.attribute-name.zx"
+            },
+            "2": {
+              "name": "keyword.operator.assignment.zx"
+            }
+          },
+          "patterns": [
+            {
+              "name": "string.quoted.double.zx",
+              "begin": "\"",
+              "end": "\"",
+              "patterns": [
+                {
+                  "include": "source.zig#stringcontent"
+                }
+              ]
+            },
+            {
+              "name": "string.quoted.single.zx",
+              "begin": "'",
+              "end": "'",
+              "patterns": [
+                {
+                  "include": "source.zig#stringcontent"
+                }
+              ]
+            },
+            {
+              "include": "#zx-template-string"
+            },
+            {
+              "include": "#zx-expression"
+            }
+          ]
+        },
+        {
+          "name": "meta.attribute.builtin.shorthand.zx",
+          "match": "\\s+@\\{(@\"[^\"]+\"|[a-zA-Z_][a-zA-Z0-9_]*)\\}",
+          "captures": {
+            "1": {
+              "name": "support.function.builtin.zig"
+            }
+          }
+        },
+        {
+          "name": "meta.attribute.shorthand.zx",
+          "match": "\\s+\\{(@\"[^\"]+\"|[a-zA-Z_][a-zA-Z0-9_]*)\\}",
+          "captures": {
+            "1": {
+              "name": "variable.other.readwrite.zx"
+            }
+          }
+        },
+        {
+          "name": "meta.attribute.spread.zx",
+          "begin": "\\s+(\\{)(\\.\\.)",
+          "end": "(\\})",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.section.embedded.begin.zx"
+            },
+            "2": {
+              "name": "keyword.operator.spread.zx"
+            }
+          },
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.embedded.end.zx"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.zig"
+            }
+          ]
+        },
+        {
+          "name": "meta.attribute.builtin.zx",
+          "match": "\\s+(@[a-zA-Z_][a-zA-Z0-9_]*)(?=[\\s/>])",
+          "captures": {
+            "1": {
+              "name": "support.function.builtin.zig"
+            }
+          }
+        },
+        {
+          "name": "entity.other.attribute-name.zx",
+          "match": "\\s+([a-zA-Z_:][a-zA-Z0-9_:-]*)(?=[\\s/>])",
+          "captures": {
+            "1": {
+              "name": "entity.other.attribute-name.zx"
+            }
+          }
+        }
+      ]
+    },
+    "zx-children": {
+      "patterns": [
+        {
+          "include": "#zx-expression"
+        },
+        {
+          "include": "#zx"
+        },
+        {
+          "name": "text.zx.zx",
+          "match": "[^<\\{\\}]+"
+        }
+      ]
+    },
+    "zig-multiline-string": {
+      "comment": "Zig multiline string literal lines (\\\\...) - must match before HTML tags",
+      "name": "string.quoted.other.multiline.zig",
+      "match": "^\\s*\\\\\\\\.*$"
+    },
+    "zx-expression": {
+      "patterns": [
+        {
+          "name": "meta.embedded.expression.zx",
+          "begin": "\\{",
+          "end": "\\}",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.embedded.begin.zx"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.embedded.end.zx"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#zig-multiline-string"
+            },
+            {
+              "include": "#zig-guards"
+            },
+            {
+              "include": "#zx"
+            },
+            {
+              "include": "source.zig"
+            }
+          ]
+        }
+      ]
+    },
+    "zx-template-string": {
+      "name": "string.quoted.template.zx",
+      "begin": "`",
+      "end": "`",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.zx"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.zx"
+        }
+      },
+      "patterns": [
+        {
+          "name": "string.template.content.zx",
+          "match": "[^`{]+"
+        },
+        {
+          "include": "#zx-template-substitution"
+        }
+      ]
+    },
+    "zx-template-substitution": {
+      "name": "meta.embedded.expression.template.zx",
+      "begin": "\\{",
+      "end": "\\}",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.begin.zx"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.embedded.end.zx"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#zig-multiline-string"
+        },
+        {
+          "include": "#zig-guards"
+        },
+        {
+          "include": "#zx"
+        },
+        {
+          "include": "source.zig"
+        }
+      ]
+    }
+  }
+}
